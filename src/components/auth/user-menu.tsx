@@ -12,8 +12,10 @@ import {
   ChevronDown,
   User,
   GraduationCap,
+  Sparkles,
 } from "lucide-react";
 import { SignInModal } from "@/components/auth/sign-in-modal";
+import { SpaceAvatar } from "@/components/orbit/space-avatar";
 
 export function UserMenu() {
   const { data: session, status } = useSession();
@@ -81,9 +83,11 @@ export function UserMenu() {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 rounded-xl border border-orbit-border bg-orbit-card p-1.5 pr-2.5 transition hover:bg-orbit-paper"
       >
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orbit-gold-light text-xs font-bold text-orbit-gold-dark border border-orbit-gold/30">
-          {userInitials}
-        </div>
+        <SpaceAvatar
+          avatarId={session.user.avatarId}
+          initials={userInitials}
+          size="sm"
+        />
         <div className="hidden sm:flex flex-col text-left">
           <span className="text-xs font-semibold text-orbit-brown line-clamp-1 max-w-[120px]">
             {session.user.name || "Student"}
@@ -114,6 +118,15 @@ export function UserMenu() {
 
           {/* Links */}
           <div className="py-1 text-xs">
+            <Link
+              href="/profile"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-orbit-subtle hover:bg-orbit-paper hover:text-orbit-brown"
+            >
+              <Sparkles className="h-4 w-4 text-orbit-gold-dark" />
+              <span>My Interests &amp; Avatar</span>
+            </Link>
+
             <Link
               href="/saved"
               onClick={() => setIsOpen(false)}

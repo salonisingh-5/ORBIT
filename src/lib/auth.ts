@@ -128,21 +128,26 @@ export const authOptions: NextAuthOptions = {
 
       return true;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
+      if (trigger === "update" && session?.avatarId !== undefined) {
+        token.avatarId = session.avatarId;
+      }
       if (user) {
         token.id = user.id;
         token.role = (user as any).role || Role.STUDENT;
         token.clubId = (user as any).clubId || null;
+        token.avatarId = (user as any).avatarId || null;
       } else if (token.email) {
         try {
           const dbUser = await prisma.user.findUnique({
             where: { email: token.email },
-            select: { id: true, role: true, clubId: true },
+            select: { id: true, role: true, clubId: true, avatarId: true },
           });
           if (dbUser) {
             token.id = dbUser.id;
             token.role = dbUser.role;
             token.clubId = dbUser.clubId;
+            token.avatarId = dbUser.avatarId;
           }
         } catch {
           // If DB is temporarily unavailable, retain existing token values
@@ -155,6 +160,7 @@ export const authOptions: NextAuthOptions = {
         session.user.id = token.id as string;
         session.user.role = (token.role as Role) || Role.STUDENT;
         session.user.clubId = token.clubId as string | null;
+        session.user.avatarId = (token.avatarId as string | null) ?? null;
       }
       return session;
     },
