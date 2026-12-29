@@ -80,6 +80,8 @@ model User {
   role          Role      @default(STUDENT)
   clubId        String?
   club          Club?     @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  interests     String[]  @default([])
+  avatarId      String?
 
   accounts      Account[]
   sessions      Session[]

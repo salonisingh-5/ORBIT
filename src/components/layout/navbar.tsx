@@ -10,6 +10,7 @@ export function Navbar() {
 
   const navLinks = [
     { label: "Feed", href: "/" },
+    { label: "Orbit", href: "/orbit" },
     { label: "Calendar", href: "/calendar" },
     { label: "Saved", href: "/saved" },
     { label: "Clubs", href: "/clubs" },

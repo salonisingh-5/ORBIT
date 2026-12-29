@@ -43,6 +43,9 @@ export default function RootLayout({
                   <Link href="/" className="hover:text-white transition-colors">
                     Feed
                   </Link>
+                  <Link href="/orbit" className="hover:text-white transition-colors">
+                    Orbit
+                  </Link>
                   <Link href="/calendar" className="hover:text-white transition-colors">
                     Calendar
                   </Link>
