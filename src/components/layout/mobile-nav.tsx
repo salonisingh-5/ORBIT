@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Calendar, Bookmark } from "lucide-react";
+import { Compass, Calendar, Bookmark, Building2, Info } from "lucide-react";
 
 export function MobileNav() {
   const pathname = usePathname();
@@ -25,6 +25,18 @@ export function MobileNav() {
       href: "/saved",
       icon: Bookmark,
       isActive: pathname.startsWith("/saved"),
+    },
+    {
+      label: "Clubs",
+      href: "/clubs",
+      icon: Building2,
+      isActive: pathname.startsWith("/clubs"),
+    },
+    {
+      label: "About",
+      href: "/about",
+      icon: Info,
+      isActive: pathname.startsWith("/about"),
     },
   ];
 

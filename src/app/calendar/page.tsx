@@ -3,8 +3,11 @@ import { getCurrentUser } from "@/lib/session";
 import { getUserBookmarkedIds } from "@/lib/bookmarks";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { SerializedOpportunity } from "@/components/opportunities/opportunity-card";
+import { getISTDateParts } from "@/lib/calendar";
 import { Sparkles, Calendar as CalendarIcon } from "lucide-react";
 import type { Metadata } from "next";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Campus Opportunity Calendar | ORBIT RVCE",
@@ -17,6 +20,11 @@ export default async function CalendarPage() {
     getOpportunities({ sortBy: "deadline" }),
     user?.id ? getUserBookmarkedIds(user.id) : Promise.resolve([]),
   ]);
+  const {
+    year: initialYear,
+    month: initialMonth,
+    dateKey: initialTodayKey,
+  } = getISTDateParts();
 
   const serialized: SerializedOpportunity[] = opportunities.map((opp) => ({
     id: opp.id,
@@ -55,6 +63,9 @@ export default async function CalendarPage() {
       <CalendarView
         initialOpportunities={serialized}
         bookmarkedOpportunityIds={bookmarkedIds}
+        initialYear={initialYear}
+        initialMonth={initialMonth}
+        initialTodayKey={initialTodayKey}
       />
     </div>
   );

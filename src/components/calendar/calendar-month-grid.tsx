@@ -48,10 +48,7 @@ export function CalendarMonthGrid({
       <div className="grid grid-cols-7 auto-rows-[minmax(90px,1fr)] sm:auto-rows-[minmax(115px,1fr)] divide-x divide-y divide-orbit-border/70 border-b border-orbit-border/70">
         {days.map((day) => {
           const schedule = daySchedules.get(day.dateKey);
-          const deadlines = schedule?.deadlines || [];
           const events = schedule?.events || [];
-          const hasDeadlines = deadlines.length > 0;
-          const hasEvents = events.length > 0;
           const isSelected = selectedDateKey === day.dateKey;
 
           return (
@@ -85,50 +82,30 @@ export function CalendarMonthGrid({
                   {day.dayNumber}
                 </span>
 
-                {/* Badges count if multiple */}
-                {(deadlines.length + events.length > 0) && (
+                {/* Badge dot if events exist */}
+                {events.length > 0 && (
                   <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-medium text-orbit-muted">
-                    {deadlines.length > 0 && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-red-500" title={`${deadlines.length} deadline(s)`} />
-                    )}
-                    {events.length > 0 && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-orbit-gold" title={`${events.length} active event(s)`} />
-                    )}
+                    <span className="h-1.5 w-1.5 rounded-full bg-orbit-gold" title={`${events.length} event(s)`} />
                   </span>
                 )}
               </div>
 
               {/* Event indicators in Cell */}
               <div className="mt-1 flex-1 flex flex-col gap-1 overflow-hidden">
-                {/* 1. Deadlines (High priority) */}
-                {deadlines.slice(0, 2).map((opp) => (
+                {events.slice(0, 2).map((opp) => (
                   <div
-                    key={`d-${opp.id}`}
-                    className="truncate rounded px-1.5 py-0.5 text-[10px] font-medium border border-red-200 bg-red-50 text-red-800 transition"
-                    title={`Registration Deadline: ${opp.title}`}
+                    key={`e-${opp.id}`}
+                    className="truncate rounded px-1.5 py-0.5 text-[10px] font-medium border border-orbit-border bg-orbit-paper text-orbit-brown transition"
+                    title={opp.title}
                   >
-                    <span className="font-semibold text-red-900">Due: </span>
                     {opp.title}
                   </div>
                 ))}
 
-                {/* 2. Events Running */}
-                {deadlines.length < 2 &&
-                  events.slice(0, 2 - deadlines.length).map((opp) => (
-                    <div
-                      key={`e-${opp.id}`}
-                      className="truncate rounded px-1.5 py-0.5 text-[10px] font-medium border border-orbit-border bg-orbit-paper text-orbit-brown transition"
-                      title={`Event Active: ${opp.title}`}
-                    >
-                      <span className="font-semibold text-orbit-gold-dark">Event: </span>
-                      {opp.title}
-                    </div>
-                  ))}
-
                 {/* Overflow indicator */}
-                {deadlines.length + events.length > 2 && (
+                {events.length > 2 && (
                   <span className="text-[9px] font-bold text-orbit-muted pl-1">
-                    +{deadlines.length + events.length - 2} more
+                    +{events.length - 2} more
                   </span>
                 )}
               </div>

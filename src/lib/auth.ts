@@ -27,69 +27,70 @@ export const authOptions: NextAuthOptions = {
       },
     }),
     // Development fallback credentials provider for local testing without Google OAuth keys
-    CredentialsProvider({
-      id: "dev-login",
-      name: "RVCE Dev Login",
-      credentials: {
-        email: { label: "Email", type: "email", placeholder: "student@rvce.edu.in" },
-        role: { label: "Role", type: "text", placeholder: "STUDENT" },
-      },
-      async authorize(credentials) {
-        if (process.env.NODE_ENV === "production") {
-          return null;
-        }
+    ...(process.env.NODE_ENV !== "production" && process.env.ENABLE_DEV_LOGIN === "true"
+      ? [
+          CredentialsProvider({
+            id: "dev-login",
+            name: "RVCE Dev Login",
+            credentials: {
+              email: { label: "Email", type: "email", placeholder: "student@rvce.edu.in" },
+              role: { label: "Role", type: "text", placeholder: "STUDENT" },
+            },
+            async authorize(credentials) {
+              if (process.env.NODE_ENV === "production") {
+                return null;
+              }
 
-        if (process.env.ENABLE_DEV_LOGIN !== "true") {
-          return null;
-       }
+              if (process.env.ENABLE_DEV_LOGIN !== "true") {
+                return null;
+              }
 
+              if (!credentials?.email) return null;
 
-        
-        if (!credentials?.email) return null;
-         
-        const email = credentials.email.trim().toLowerCase();
-        if (!email.endsWith("@rvce.edu.in")) {
-          throw new Error("Only @rvce.edu.in emails are allowed.");
-        }
+              const email = credentials.email.trim().toLowerCase();
+              if (!email.endsWith("@rvce.edu.in")) {
+                throw new Error("Only @rvce.edu.in emails are allowed.");
+              }
 
-        const requestedRole = credentials.role as Role | undefined;
-        const role =
-          requestedRole === Role.ADMIN ||
-          requestedRole === Role.CLUB_OWNER ||
-          requestedRole === Role.STUDENT
-          
-          ? requestedRole
-          : Role.STUDENT;
-        try {
-          // Find or upsert user in database
-          let dbUser = await prisma.user.findUnique({
-            where: { email },
-          });
+              const requestedRole = credentials.role as Role | undefined;
+              const role =
+                requestedRole === Role.ADMIN ||
+                requestedRole === Role.CLUB_OWNER ||
+                requestedRole === Role.STUDENT
+                  ? requestedRole
+                  : Role.STUDENT;
+              try {
+                // Find or upsert user in database
+                let dbUser = await prisma.user.findUnique({
+                  where: { email },
+                });
 
-          if (!dbUser) {
-            dbUser = await prisma.user.create({
-              data: {
-                email,
-                name: email.split("@")[0].replace(".", " ").toUpperCase(),
-                role,
-              },
-            });
-          }
+                if (!dbUser) {
+                  dbUser = await prisma.user.create({
+                    data: {
+                      email,
+                      name: email.split("@")[0].replace(".", " ").toUpperCase(),
+                      role,
+                    },
+                  });
+                }
 
-          return {
-            id: dbUser.id,
-            email: dbUser.email,
-            name: dbUser.name,
-            role: dbUser.role,
-            clubId: dbUser.clubId,
-          };
-        } catch (dbError) {
-          // Fallback if local database is not connected
-          console.error("[Auth] Database authentication failed:", dbError);
-          return null;
-        }
-      },
-    }),
+                return {
+                  id: dbUser.id,
+                  email: dbUser.email,
+                  name: dbUser.name,
+                  role: dbUser.role,
+                  clubId: dbUser.clubId,
+                };
+              } catch (dbError) {
+                // Fallback if local database is not connected
+                console.error("[Auth] Database authentication failed:", dbError);
+                return null;
+              }
+            },
+          }),
+        ]
+      : []),
   ],
   events: {
     async signIn({ user }) {

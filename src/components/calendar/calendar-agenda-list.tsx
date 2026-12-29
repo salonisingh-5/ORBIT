@@ -32,10 +32,10 @@ export function CalendarAgendaList({
           <CalendarIcon className="h-6 w-6 text-orbit-gold" />
         </div>
         <h3 className="font-serif text-lg font-bold text-orbit-brown">
-          No Scheduled Deadlines Found
+          No Scheduled Events Found
         </h3>
         <p className="mx-auto mt-2 max-w-md text-xs sm:text-sm text-orbit-subtle leading-relaxed">
-          No registration deadlines or active event dates match your current calendar filter.
+          No scheduled events match your current calendar filter.
         </p>
       </div>
     );
@@ -59,78 +59,6 @@ export function CalendarAgendaList({
 
             {/* List of cards on this date */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Deadlines first */}
-              {group.deadlines.map((opp) => {
-                const countdown = formatDeadlineCountdown(opp.deadline);
-                const isBookmarked = bookmarkedOpportunityIds.includes(opp.id);
-
-                return (
-                  <div
-                    key={`d-${opp.id}`}
-                    className="flex flex-col justify-between rounded-xl border border-orbit-border bg-orbit-card p-5 shadow-xs transition hover:border-orbit-gold/60 hover:shadow-sm"
-                  >
-                    <div>
-                      {/* Top status */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[10px] font-bold tracking-tight text-red-900">
-                          <Clock className="h-3 w-3 text-red-700" />
-                          <span>Registration Deadline</span>
-                        </span>
-
-                        <BookmarkButton
-                          opportunityId={opp.id}
-                          initialBookmarked={isBookmarked}
-                        />
-                      </div>
-
-                      {/* Title */}
-                      <h4 className="mt-3 font-serif text-base font-bold text-orbit-brown hover:text-orbit-gold-dark transition">
-                        <Link href={`/opportunities/${opp.slug}`}>
-                          {opp.title}
-                        </Link>
-                      </h4>
-
-                      <div className="mt-1 flex items-center gap-2 text-xs text-orbit-muted">
-                        <span>{opp.club?.name || "RVCE Club"}</span>
-                        <span>•</span>
-                        <span className="font-semibold text-red-700">{countdown.label}</span>
-                      </div>
-                    </div>
-
-                    {/* Footer Actions */}
-                    <div className="mt-4 flex items-center justify-between border-t border-orbit-border/60 pt-3 text-xs">
-                      {opp.location ? (
-                        <div className="flex items-center gap-1 text-[11px] text-orbit-muted">
-                          <MapPin className="h-3 w-3" />
-                          <span className="truncate max-w-[140px]">{opp.location}</span>
-                        </div>
-                      ) : (
-                        <div />
-                      )}
-
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={`/opportunities/${opp.slug}`}
-                          className="font-medium text-orbit-brown hover:underline text-xs"
-                        >
-                          Details
-                        </Link>
-                        <a
-                          href={opp.officialUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-orbit-brown px-2.5 py-1 text-xs font-semibold text-orbit-ivory hover:bg-black transition"
-                        >
-                          <span>Apply</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Events active second */}
               {group.events.map((opp) => {
                 const isBookmarked = bookmarkedOpportunityIds.includes(opp.id);
 
