@@ -18,11 +18,14 @@ import { CalendarAgendaList } from "@/components/calendar/calendar-agenda-list";
 import { CalendarDateInspector } from "@/components/calendar/calendar-date-inspector";
 import { SavedAuthCta } from "@/components/auth/saved-auth-cta";
 import { SignInModal } from "@/components/auth/sign-in-modal";
-import { getCalendarDays, formatDateKey } from "@/lib/calendar";
+import { getCalendarDays, getISTDateParts } from "@/lib/calendar";
 
 interface CalendarViewProps {
   initialOpportunities: SerializedOpportunity[];
   bookmarkedOpportunityIds?: string[];
+  initialYear?: number;
+  initialMonth?: number;
+  initialTodayKey?: string;
 }
 
 const MONTH_NAMES = [
@@ -43,21 +46,16 @@ const MONTH_NAMES = [
 export function CalendarView({
   initialOpportunities,
   bookmarkedOpportunityIds = [],
+  initialYear,
+  initialMonth,
+  initialTodayKey,
 }: CalendarViewProps) {
   const { data: session } = useSession();
 
-  // Find a default date based on opportunities (e.g. October 2026 or current date)
-  const initialDate = useMemo(() => {
-    // If opportunities exist, default to the month of the first upcoming opportunity
-    if (initialOpportunities.length > 0) {
-      const first = new Date(initialOpportunities[0].deadline);
-      return first;
-    }
-    return new Date();
-  }, [initialOpportunities]);
-
-  const [currentYear, setCurrentYear] = useState(initialDate.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(initialDate.getMonth()); // 0-indexed
+  const fallbackIST = getISTDateParts();
+  const [currentYear, setCurrentYear] = useState(initialYear ?? fallbackIST.year);
+  const [currentMonth, setCurrentMonth] = useState(initialMonth ?? fallbackIST.month); // 0-indexed
+  const [todayKey, setTodayKey] = useState(initialTodayKey ?? fallbackIST.dateKey);
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<"ALL" | "SAVED">("ALL");
   const [viewMode, setViewMode] = useState<"MONTH" | "AGENDA">("MONTH");
@@ -85,10 +83,11 @@ export function CalendarView({
   };
 
   const handleGoToday = () => {
-    const today = new Date();
-    setCurrentYear(today.getFullYear());
-    setCurrentMonth(today.getMonth());
-    setSelectedDateKey(formatDateKey(today));
+    const istToday = getISTDateParts();
+    setCurrentYear(istToday.year);
+    setCurrentMonth(istToday.month);
+    setTodayKey(istToday.dateKey);
+    setSelectedDateKey(istToday.dateKey);
   };
 
   const handleFilterClick = (mode: "ALL" | "SAVED") => {
@@ -112,28 +111,23 @@ export function CalendarView({
 
   // Compute calendar days for current month
   const calendarDays = useMemo(() => {
-    return getCalendarDays(currentYear, currentMonth);
-  }, [currentYear, currentMonth]);
+    return getCalendarDays(currentYear, currentMonth, todayKey);
+  }, [currentYear, currentMonth, todayKey]);
 
   // Calculate statistics for this active month
-  const monthStats = useMemo(() => {
-    let deadlinesThisMonth = 0;
-    let eventsThisMonth = 0;
+  const eventsThisMonth = useMemo(() => {
+    let count = 0;
 
     for (const opp of visibleOpportunities) {
-      const d = new Date(opp.deadline);
-      if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) {
-        deadlinesThisMonth++;
-      }
       if (opp.startDate) {
-        const s = new Date(opp.startDate);
-        if (s.getFullYear() === currentYear && s.getMonth() === currentMonth) {
-          eventsThisMonth++;
+        const s = getISTDateParts(opp.startDate);
+        if (s.year === currentYear && s.month === currentMonth) {
+          count++;
         }
       }
     }
 
-    return { deadlinesThisMonth, eventsThisMonth };
+    return count;
   }, [visibleOpportunities, currentYear, currentMonth]);
 
   return (
@@ -249,23 +243,13 @@ export function CalendarView({
       <div className="flex items-center justify-between rounded-xl border border-orbit-border bg-orbit-paper/40 px-4 py-2.5 text-xs text-orbit-subtle">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-red-500" />
-            <span>
-              <strong className="font-semibold text-orbit-brown">
-                {monthStats.deadlinesThisMonth}
-              </strong>{" "}
-              {monthStats.deadlinesThisMonth === 1 ? "deadline" : "deadlines"} in{" "}
-              {MONTH_NAMES[currentMonth]}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-orbit-gold" />
             <span>
               <strong className="font-semibold text-orbit-brown">
-                {monthStats.eventsThisMonth}
+                {eventsThisMonth}
               </strong>{" "}
-              events
+              {eventsThisMonth === 1 ? "event" : "events"} in{" "}
+              {MONTH_NAMES[currentMonth]}
             </span>
           </div>
         </div>

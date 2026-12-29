@@ -49,10 +49,10 @@ export default function RootLayout({
                   <Link href="/saved" className="hover:text-white transition-colors">
                     Saved
                   </Link>
-                  <Link href="/#clubs" className="hover:text-white transition-colors">
+                  <Link href="/clubs" className="hover:text-white transition-colors">
                     Clubs
                   </Link>
-                  <Link href="/#about" className="hover:text-white transition-colors">
+                  <Link href="/about" className="hover:text-white transition-colors">
                     About
                   </Link>
                   <Link href="/club-dashboard" className="hover:text-white transition-colors text-orbit-gold">

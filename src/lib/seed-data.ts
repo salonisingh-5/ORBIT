@@ -143,23 +143,6 @@ export const SEED_OPPORTUNITIES: SeedOpportunity[] = [
     createdAt: "2026-09-15T11:00:00.000Z",
   },
   {
-    id: "opp-aiml-fellowship",
-    title: "Summer AI/ML Research Fellowship 2027",
-    slug: "summer-aiml-research-fellowship-2027",
-    description:
-      "An 8-week on-campus research internship at RVCE's Center for Imaging Technologies & Applied Speech Processing. Work alongside faculty on computer vision, NLP, or reinforcement learning projects. Monthly stipend of ₹15,000. Open to 3rd and 4th year CSE, ISE, ECE, and AI/ML students with a CGPA ≥ 7.5. Research output may lead to IEEE/Springer conference publications.",
-    category: "INTERNSHIP",
-    officialUrl: "https://research.rvce.edu.in/aiml-fellowship",
-    deadline: "2026-11-15T23:59:00.000Z",
-    startDate: "2027-01-06T09:00:00.000Z",
-    endDate: "2027-02-28T17:00:00.000Z",
-    location: "RVCE Campus — CITASP Research Lab",
-    status: "APPROVED",
-    clubSlug: "ieee-rvce",
-    clubName: "IEEE RVCE Student Branch",
-    createdAt: "2026-09-20T09:00:00.000Z",
-  },
-  {
     id: "opp-venturex-2026",
     title: "VentureX: Inter-College Startup Pitch Competition",
     slug: "venturex-inter-college-startup-pitch-2026",

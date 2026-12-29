@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { getProviders, signIn } from "next-auth/react";
 import { X, Sparkles, ShieldCheck, GraduationCap, Building2, UserCog, LogIn } from "lucide-react";
 
 interface SignInModalProps {
@@ -11,8 +12,26 @@ interface SignInModalProps {
 
 export function SignInModal({ isOpen, onClose }: SignInModalProps) {
   const [loadingRole, setLoadingRole] = useState<string | null>(null);
+  const [isDevLoginEnabled, setIsDevLoginEnabled] = useState(false);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    getProviders()
+      .then((providers) => {
+        if (active) {
+          setIsDevLoginEnabled(Boolean(providers?.["dev-login"]));
+        }
+      })
+      .catch(() => {
+        if (active) setIsDevLoginEnabled(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  if (!isOpen || typeof document === "undefined") return null;
 
   const handleGoogleSignIn = () => {
     setLoadingRole("google");
@@ -33,7 +52,7 @@ export function SignInModal({ isOpen, onClose }: SignInModalProps) {
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
@@ -106,46 +125,49 @@ export function SignInModal({ isOpen, onClose }: SignInModalProps) {
         </div>
 
         {/* Development Quick-Login Role Switcher */}
-        <div className="mt-6 border-t border-orbit-border pt-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-orbit-muted">
-              Quick Dev Roles (Local Testing)
-            </span>
-            <span className="rounded bg-orbit-gold-light/60 px-1.5 py-0.5 text-[10px] font-medium text-orbit-gold-dark">
-              Dev Mode
-            </span>
+        {isDevLoginEnabled && (
+          <div className="mt-6 border-t border-orbit-border pt-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-orbit-muted">
+                Quick Dev Roles (Local Testing)
+              </span>
+              <span className="rounded bg-orbit-gold-light/60 px-1.5 py-0.5 text-[10px] font-medium text-orbit-gold-dark">
+                Dev Mode
+              </span>
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-3 gap-2">
+              <button
+                onClick={() => handleDevSignIn("student.demo@rvce.edu.in", "STUDENT")}
+                disabled={loadingRole !== null}
+                className="flex flex-col items-center gap-1 rounded-lg border border-orbit-border bg-orbit-card p-2 text-center text-xs font-medium text-orbit-subtle transition hover:border-orbit-gold hover:bg-orbit-paper hover:text-orbit-brown disabled:opacity-50"
+              >
+                <GraduationCap className="h-4 w-4 text-orbit-gold" />
+                <span>Student</span>
+              </button>
+
+              <button
+                onClick={() => handleDevSignIn("club.lead@rvce.edu.in", "CLUB_OWNER")}
+                disabled={loadingRole !== null}
+                className="flex flex-col items-center gap-1 rounded-lg border border-orbit-border bg-orbit-card p-2 text-center text-xs font-medium text-orbit-subtle transition hover:border-orbit-gold hover:bg-orbit-paper hover:text-orbit-brown disabled:opacity-50"
+              >
+                <Building2 className="h-4 w-4 text-orbit-gold" />
+                <span>Club Owner</span>
+              </button>
+
+              <button
+                onClick={() => handleDevSignIn("admin.lead@rvce.edu.in", "ADMIN")}
+                disabled={loadingRole !== null}
+                className="flex flex-col items-center gap-1 rounded-lg border border-orbit-border bg-orbit-card p-2 text-center text-xs font-medium text-orbit-subtle transition hover:border-orbit-gold hover:bg-orbit-paper hover:text-orbit-brown disabled:opacity-50"
+              >
+                <UserCog className="h-4 w-4 text-orbit-gold" />
+                <span>Admin</span>
+              </button>
+            </div>
           </div>
-
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
-            <button
-              onClick={() => handleDevSignIn("student.demo@rvce.edu.in", "STUDENT")}
-              disabled={loadingRole !== null}
-              className="flex flex-col items-center gap-1 rounded-lg border border-orbit-border bg-orbit-card p-2 text-center text-xs font-medium text-orbit-subtle transition hover:border-orbit-gold hover:bg-orbit-paper hover:text-orbit-brown disabled:opacity-50"
-            >
-              <GraduationCap className="h-4 w-4 text-orbit-gold" />
-              <span>Student</span>
-            </button>
-
-            <button
-              onClick={() => handleDevSignIn("club.lead@rvce.edu.in", "CLUB_OWNER")}
-              disabled={loadingRole !== null}
-              className="flex flex-col items-center gap-1 rounded-lg border border-orbit-border bg-orbit-card p-2 text-center text-xs font-medium text-orbit-subtle transition hover:border-orbit-gold hover:bg-orbit-paper hover:text-orbit-brown disabled:opacity-50"
-            >
-              <Building2 className="h-4 w-4 text-orbit-gold" />
-              <span>Club Owner</span>
-            </button>
-
-            <button
-              onClick={() => handleDevSignIn("admin.lead@rvce.edu.in", "ADMIN")}
-              disabled={loadingRole !== null}
-              className="flex flex-col items-center gap-1 rounded-lg border border-orbit-border bg-orbit-card p-2 text-center text-xs font-medium text-orbit-subtle transition hover:border-orbit-gold hover:bg-orbit-paper hover:text-orbit-brown disabled:opacity-50"
-            >
-              <UserCog className="h-4 w-4 text-orbit-gold" />
-              <span>Admin</span>
-            </button>
-          </div>
-        </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

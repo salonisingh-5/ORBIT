@@ -12,8 +12,8 @@ export function Navbar() {
     { label: "Feed", href: "/" },
     { label: "Calendar", href: "/calendar" },
     { label: "Saved", href: "/saved" },
-    { label: "Clubs", href: "/#clubs" },
-    { label: "About", href: "/#about" },
+    { label: "Clubs", href: "/clubs" },
+    { label: "About", href: "/about" },
   ];
 
   return (
