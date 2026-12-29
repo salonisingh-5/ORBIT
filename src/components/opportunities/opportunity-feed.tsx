@@ -4,7 +4,8 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, Sparkles, XCircle, ArrowRight, Calendar, Bookmark, Building2 } from "lucide-react";
 import { OpportunityCard, SerializedOpportunity } from "@/components/opportunities/opportunity-card";
-import { CampusArchArt, CampusArchMiniArt } from "@/components/opportunities/editorial-artwork";
+import { CampusArchMiniArt } from "@/components/opportunities/editorial-artwork";
+import { SpotlightCard } from "@/components/opportunities/spotlight-card";
 
 interface OpportunityFeedProps {
   initialOpportunities: SerializedOpportunity[];
@@ -75,118 +76,126 @@ export function OpportunityFeed({
 
   const isFiltered = searchQuery.trim() !== "" || selectedCategory !== "ALL";
 
+  // Upcoming events only (for Spotlight, Featured Opportunities, and Upcoming list)
+  const upcomingOpportunities = useMemo(() => {
+    const now = Date.now();
+    return initialOpportunities
+      .filter((opp) => {
+        const endOrDeadline = new Date(opp.endDate || opp.deadline).getTime();
+        const startOrDeadline = new Date(opp.startDate || opp.deadline).getTime();
+        return endOrDeadline >= now || startOrDeadline >= now;
+      })
+      .sort((a, b) => {
+        const da = new Date(a.startDate || a.deadline).getTime();
+        const db = new Date(b.startDate || b.deadline).getTime();
+        return da - db;
+      });
+  }, [initialOpportunities]);
+
   // Real upcoming events from database for column 2
   const upcomingEvents = useMemo(() => {
-    return initialOpportunities.slice(0, 4);
-  }, [initialOpportunities]);
+    return upcomingOpportunities.slice(0, 4);
+  }, [upcomingOpportunities]);
 
   return (
     <div className="w-full">
       {/* ─── HERO SECTION ─── */}
-      <section className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Brand, Subtitle, Search, Category Pills */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold tracking-widest text-orbit-gold uppercase">
-                RVCE STUDENT OPPORTUNITY PLATFORM —
-              </span>
-            </div>
+      <section className="mx-auto max-w-4xl px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-16 lg:px-8">
+        <div className="flex flex-col items-center text-center space-y-6">
+          <div className="flex items-center justify-center gap-2">
+            <span className="text-[11px] font-bold tracking-widest text-orbit-gold uppercase">
+              RVCE STUDENT OPPORTUNITY PLATFORM
+            </span>
+          </div>
 
-            {/* ORBIT with Diagonal Gold Ring & Sparkle */}
-            <div>
-              <div className="relative inline-block">
-                <h1 className="font-serif text-6xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-orbit-navy leading-none">
-                  ORBIT
-                </h1>
+          {/* ORBIT with Diagonal Gold Ring & Sparkle */}
+          <div>
+            <div className="relative inline-block">
+              <h1 className="font-serif text-6xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-orbit-navy leading-none">
+                ORBIT
+              </h1>
 
-                {/* Diagonal Elliptical Orbit Graphic Overlay */}
-                <svg
-                  className="absolute -inset-x-6 -inset-y-4 h-[135%] w-[125%] pointer-events-none"
-                  viewBox="0 0 320 120"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <ellipse
-                    cx="155"
-                    cy="60"
-                    rx="145"
-                    ry="28"
-                    stroke="#C5A869"
-                    strokeWidth="2.5"
-                    transform="rotate(-10 155 60)"
-                  />
-                  {/* Gold 4-point sparkle star sitting on the orbit path */}
-                  <g transform="translate(270, 32)">
-                    <path
-                      d="M10 0L12 7L19 9L12 11L10 18L8 11L1 9L8 7Z"
-                      fill="#C5A869"
-                    />
-                  </g>
-                </svg>
-              </div>
-
-              <p className="mt-3 font-serif italic text-2xl sm:text-3xl text-orbit-subtle">
-                Opportunities Around You
-              </p>
-            </div>
-
-            {/* Rounded Pill Search Bar */}
-            <div className="pt-2 max-w-xl">
-              <div className="relative flex items-center rounded-full border border-orbit-border bg-orbit-card p-1.5 pl-4 shadow-sm transition-all focus-within:border-orbit-gold focus-within:ring-2 focus-within:ring-orbit-gold/20">
-                <Search className="h-4 w-4 text-orbit-muted mr-2 shrink-0" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search hackathons, workshops, CTFs..."
-                  className="w-full bg-transparent text-xs sm:text-sm text-orbit-navy placeholder:text-orbit-muted focus:outline-none"
+              {/* Diagonal Elliptical Orbit Graphic Overlay */}
+              <svg
+                className="absolute -inset-x-6 -inset-y-4 h-[135%] w-[125%] pointer-events-none"
+                viewBox="0 0 320 120"
+                fill="none"
+                aria-hidden="true"
+              >
+                <ellipse
+                  cx="155"
+                  cy="60"
+                  rx="145"
+                  ry="28"
+                  stroke="#C5A869"
+                  strokeWidth="2.5"
+                  transform="rotate(-10 155 60)"
                 />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="mr-2 text-orbit-muted hover:text-orbit-navy"
-                    title="Clear search query"
-                  >
-                    <XCircle className="h-4 w-4" />
-                  </button>
-                )}
+                {/* Gold 4-point sparkle star sitting on the orbit path */}
+                <g transform="translate(270, 32)">
+                  <path
+                    d="M10 0L12 7L19 9L12 11L10 18L8 11L1 9L8 7Z"
+                    fill="#C5A869"
+                  />
+                </g>
+              </svg>
+            </div>
+
+            <p className="mt-3 font-serif italic text-2xl sm:text-3xl text-orbit-subtle">
+              Opportunities Around You
+            </p>
+          </div>
+
+          {/* Rounded Pill Search Bar */}
+          <div className="pt-2 w-full max-w-xl mx-auto">
+            <div className="relative flex items-center rounded-full border border-orbit-border bg-orbit-card p-1.5 pl-4 shadow-sm transition-all focus-within:border-orbit-gold focus-within:ring-2 focus-within:ring-orbit-gold/20">
+              <Search className="h-4 w-4 text-orbit-muted mr-2 shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search hackathons, workshops, CTFs..."
+                className="w-full bg-transparent text-xs sm:text-sm text-orbit-navy placeholder:text-orbit-muted focus:outline-none"
+              />
+              {searchQuery && (
                 <button
                   type="button"
-                  className="rounded-full bg-orbit-navy px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-orbit-navy-light transition-all shrink-0 flex items-center gap-1.5"
+                  onClick={() => setSearchQuery("")}
+                  className="mr-2 text-orbit-muted hover:text-orbit-navy"
+                  title="Clear search query"
                 >
-                  <span>Search</span>
-                  <span>→</span>
+                  <XCircle className="h-4 w-4" />
                 </button>
-              </div>
-            </div>
-
-            {/* Category Filter Pills directly under Search */}
-            <div className="pt-1 flex flex-wrap items-center gap-2">
-              {CATEGORY_ITEMS.map((item) => {
-                const isSelected = selectedCategory === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => setSelectedCategory(item.key)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
-                      isSelected
-                        ? "bg-orbit-navy text-white shadow-sm"
-                        : "bg-orbit-card border border-orbit-border text-orbit-subtle hover:text-orbit-navy hover:border-orbit-border-strong hover:bg-orbit-paper"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
+              )}
+              <button
+                type="button"
+                className="rounded-full bg-orbit-navy px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-orbit-navy-light transition-all shrink-0 flex items-center gap-1.5"
+              >
+                <span>Search</span>
+                <span>→</span>
+              </button>
             </div>
           </div>
 
-          {/* Right Column: Campus Arched Architectural Collage */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <CampusArchArt caption="Explore • Learn • Grow" />
+          {/* Category Filter Pills directly under Search */}
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
+            {CATEGORY_ITEMS.map((item) => {
+              const isSelected = selectedCategory === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setSelectedCategory(item.key)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+                    isSelected
+                      ? "bg-orbit-navy text-white shadow-sm"
+                      : "bg-orbit-card border border-orbit-border text-orbit-subtle hover:text-orbit-navy hover:border-orbit-border-strong hover:bg-orbit-paper"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -250,8 +259,10 @@ export function OpportunityFeed({
             )}
           </div>
         ) : (
-          /* Default Editorial Feed View: Featured Section */
+          /* Default Editorial Feed View: Spotlight + Featured Section */
           <div className="space-y-12">
+            <SpotlightCard events={upcomingOpportunities} />
+
             <div>
               <div className="flex items-end justify-between mb-8">
                 <div>
@@ -263,28 +274,40 @@ export function OpportunityFeed({
                   </h2>
                 </div>
 
-                {initialOpportunities.length > 3 && (
+                {upcomingOpportunities.length > 3 && (
                   <button
                     type="button"
                     onClick={() => setShowAll((prev) => !prev)}
                     className="text-xs sm:text-sm font-semibold text-orbit-navy hover:text-orbit-gold transition-colors inline-flex items-center gap-1"
                   >
-                    <span>{showAll ? "Show featured" : `See all (${initialOpportunities.length})`}</span>
+                    <span>{showAll ? "Show featured" : `See all (${upcomingOpportunities.length})`}</span>
                     <span>→</span>
                   </button>
                 )}
               </div>
 
               {/* 3-card grid (or expanded if showAll is true) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {(showAll ? filteredOpportunities : filteredOpportunities.slice(0, 3)).map((opportunity) => (
-                  <OpportunityCard
-                    key={opportunity.id}
-                    opportunity={opportunity}
-                    isBookmarked={bookmarkedOpportunityIds?.includes(opportunity.id)}
-                  />
-                ))}
-              </div>
+              {upcomingOpportunities.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {(showAll ? upcomingOpportunities : upcomingOpportunities.slice(0, 3)).map((opportunity) => (
+                    <OpportunityCard
+                      key={opportunity.id}
+                      opportunity={opportunity}
+                      isBookmarked={bookmarkedOpportunityIds?.includes(opportunity.id)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-orbit-border bg-orbit-paper/40 p-10 text-center">
+                  <Sparkles className="mx-auto h-7 w-7 text-orbit-gold" />
+                  <h3 className="mt-3 font-serif text-lg font-bold text-orbit-navy">
+                    No upcoming opportunities right now
+                  </h3>
+                  <p className="mt-1 text-xs text-orbit-subtle">
+                    Check back soon or use search to browse all archived opportunities.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         )}
